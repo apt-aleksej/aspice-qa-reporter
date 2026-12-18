@@ -1,7 +1,7 @@
 from datetime import date
 from typing import Optional
 
-from src.models import JiraIssue, TeamConfig, TicketAnalysis
+from src.models import AssigneeTicketRow, JiraIssue, TeamConfig, TicketAnalysis
 
 
 def _normalize_user(user: Optional[str]) -> str:
@@ -49,7 +49,6 @@ def analyze_issue(issue: JiraIssue, config: TeamConfig) -> TicketAnalysis:
     outcome_date: Optional[date] = None
     currently_on_team = False
 
-    # Walk changelog chronologically to track team ownership and transitions
     for entry in sorted_history:
         for item in entry.items:
             field_name = item.field.strip().lower()
@@ -63,7 +62,6 @@ def analyze_issue(issue: JiraIssue, config: TeamConfig) -> TicketAnalysis:
                         inflow_date = entry.created
                     currently_on_team = True
                 elif from_team or currently_on_team:
-                    # Reassigned away from our team to an external team/vendor
                     currently_on_team = False
                     outcome = "Rejected (Reassigned)"
                     outcome_date = entry.created
@@ -77,7 +75,6 @@ def analyze_issue(issue: JiraIssue, config: TeamConfig) -> TicketAnalysis:
                     outcome = "Fixed (Gerrit)"
                     outcome_date = entry.created
 
-    # Fallback: if current assignee is on our team but changelog didn't record the assignment
     if inflow_date is None and _is_team_member(issue.assignee, team_set):
         inflow_date = issue.created
         currently_on_team = True
@@ -116,3 +113,93 @@ def analyze_issues(
     """Analyze a batch of Jira issues and exclude strictly external tickets."""
     results = [analyze_issue(issue, config) for issue in issues]
     return [r for r in results if r.outcome != "External"]
+
+
+def analyze_for_assignee(
+    issues: list[JiraIssue],
+    config: TeamConfig,
+    target_assignee: str,
+    start_date: Optional[date] = None,
+    end_date: Optional[date] = None,
+) -> list[AssigneeTicketRow]:
+    """Build per-ticket report for a specific assignee within an optional date range.
+
+    Dates tracked strictly from changelog history:
+      - assigned_date: when the ticket was assigned to target_assignee.
+      - fixed_date: when a Gerrit reference was attached while owned by target_assignee.
+      - rejected_date: when status became Rejected OR ticket was reassigned away.
+    """
+    target = _normalize_user(target_assignee)
+    team_set = {_normalize_user(m) for m in config.team_members}
+    rejected_statuses = {s.lower() for s in config.statuses.rejected}
+    gerrit_field_aliases = {
+        "gerrit_link",
+        config.jira_fields.gerrit_link_field.strip().lower(),
+    }
+
+    rows: list[AssigneeTicketRow] = []
+
+    for issue in issues:
+        sorted_history = sorted(issue.changelog, key=lambda h: h.created)
+        assigned_date: Optional[date] = None
+        fixed_date: Optional[date] = None
+        rejected_date: Optional[date] = None
+        outcome = "Open"
+        currently_with_target = False
+
+        for entry in sorted_history:
+            for item in entry.items:
+                field_name = item.field.strip().lower()
+
+                if field_name == "assignee":
+                    to_user = _normalize_user(item.to_string)
+                    from_user = _normalize_user(item.from_string)
+
+                    if to_user == target:
+                        if assigned_date is None:
+                            assigned_date = entry.created
+                        currently_with_target = True
+                    elif (from_user == target or currently_with_target) and to_user != target:
+                        currently_with_target = False
+                        if to_user not in team_set:
+                            rejected_date = entry.created
+                            outcome = "Rejected (Reassigned)"
+
+                elif field_name in gerrit_field_aliases and currently_with_target:
+                    if item.to_string:
+                        fixed_date = entry.created
+                        outcome = "Fixed (Gerrit)"
+
+                elif field_name == "status" and currently_with_target:
+                    new_status = (item.to_string or "").strip().lower()
+                    if new_status in rejected_statuses:
+                        rejected_date = entry.created
+                        outcome = "Rejected (Status)"
+
+        if assigned_date is None and _normalize_user(issue.assignee) == target:
+            assigned_date = issue.created
+
+        if assigned_date is None:
+            continue
+
+        if start_date and end_date:
+            relevant_dates = [
+                d for d in (assigned_date, fixed_date, rejected_date) if d is not None
+            ]
+            if not any(start_date <= d <= end_date for d in relevant_dates):
+                continue
+
+        rows.append(
+            AssigneeTicketRow(
+                issue_key=issue.issue_key,
+                summary=issue.summary,
+                labels=list(issue.labels),
+                assigned_date=assigned_date,
+                fixed_date=fixed_date,
+                rejected_date=rejected_date,
+                outcome=outcome,
+                gerrit_link=issue.gerrit_link,
+            )
+        )
+
+    return rows

@@ -47,3 +47,7 @@ python scripts/create_template.py
 python -m src.cli --mode total --output reports/total_summary.xlsx
 python -m src.cli --mode sprint --start 2026-12-01 --end 2026-12-14 --output reports/sprint_report.xlsx
 python -m src.cli --mode release --release R2.4 --output reports/release_R2.4.xlsx
+<<<<<<< HEAD
+=======
+python -m src.cli --mode assignee --assignee m.schmidt --start 2026-11-01 --end 2026-12-31 --output reports/m_schmidt_report.xlsx
+>>>>>>> 328a0c7 (Add per-assignee ticket report mode with changelog dates)

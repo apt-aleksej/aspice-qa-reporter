@@ -3,9 +3,10 @@ import json
 from datetime import date
 from pathlib import Path
 
-from src.analyzer import analyze_issues
+from src.analyzer import analyze_for_assignee, analyze_issues
+from src.jira_client import fetch_jira_issues
 from src.models import JiraIssue, TeamConfig, TicketAnalysis
-from src.reporter import populate_excel_report
+from src.reporter import generate_assignee_report, populate_excel_report
 from src.rules import build_quality_gate_summary, evaluate_aspice_findings
 
 
@@ -59,13 +60,28 @@ def main() -> None:
         description="Template-driven ASPICE & Defect KPI Reporter for Jira"
     )
     parser.add_argument(
-        "--mode",
-        choices=["sprint", "release", "total"],
-        default="total",
-        help="Reporting mode: sprint, release, or total project summary.",
+        "--source",
+        choices=["json", "jira"],
+        default="json",
+        help="Data source: local JSON file or live Jira REST API.",
     )
-    parser.add_argument("--start", type=date.fromisoformat, help="Sprint start YYYY-MM-DD")
-    parser.add_argument("--end", type=date.fromisoformat, help="Sprint end YYYY-MM-DD")
+    parser.add_argument(
+        "--jql",
+        default="project = AUTO ORDER BY created DESC",
+        help="JQL query used when --source jira is selected.",
+    )
+    parser.add_argument(
+        "--mode",
+        choices=["sprint", "release", "total", "assignee"],
+        default="total",
+        help="Reporting mode: sprint, release, total, or assignee.",
+    )
+    parser.add_argument(
+        "--assignee",
+        help="Target assignee username for assignee mode (e.g. m.schmidt).",
+    )
+    parser.add_argument("--start", type=date.fromisoformat, help="Start date YYYY-MM-DD")
+    parser.add_argument("--end", type=date.fromisoformat, help="End date YYYY-MM-DD")
     parser.add_argument("--release", help="Fix Version name for release mode (e.g. R2.4)")
     parser.add_argument("--config", default="config/team_config.json")
     parser.add_argument("--input", default="data/sample_jira_changelog.json")
@@ -74,9 +90,36 @@ def main() -> None:
     args = parser.parse_args()
 
     config = load_config(args.config)
-    issues = load_issues_json(args.input)
-    all_analyses = analyze_issues(issues, config)
 
+    if args.source == "jira":
+        issues = fetch_jira_issues(jql=args.jql, config=config)
+    else:
+        issues = load_issues_json(args.input)
+
+    if args.mode == "assignee":
+        if not args.assignee:
+            raise ValueError("Assignee mode requires --assignee (e.g. m.schmidt).")
+        rows = analyze_for_assignee(
+            issues, config, args.assignee, args.start, args.end
+        )
+        period_label = (
+            f"{args.start.isoformat()} to {args.end.isoformat()}"
+            if args.start and args.end
+            else "All Time"
+        )
+        out_path = generate_assignee_report(
+            output_path=args.output,
+            assignee=args.assignee,
+            period_label=period_label,
+            rows=rows,
+        )
+        print(
+            f"Assignee: {args.assignee} | Period: {period_label} | Tickets: {len(rows)}"
+        )
+        print(f"Report saved to: {out_path}")
+        return
+
+    all_analyses = analyze_issues(issues, config)
     filtered_analyses, scope_label = filter_by_mode(
         all_analyses, args.mode, args.start, args.end, args.release
     )

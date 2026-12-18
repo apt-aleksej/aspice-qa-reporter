@@ -119,3 +119,20 @@ class QualityGateSummary(BaseModel):
     traceability_coverage_pct: float = Field(ge=0.0, le=100.0)
     error_count: int
     warning_count: int
+
+class AssigneeTicketRow(BaseModel):
+    """Row representing a single ticket handled by a specific assignee."""
+
+    issue_key: str
+    summary: str
+    labels: list[str] = Field(default_factory=list)
+    assigned_date: Optional[date] = None
+    fixed_date: Optional[date] = None  # Date when Gerrit reference was attached
+    rejected_date: Optional[date] = None  # Status -> Rejected or reassigned away
+    outcome: Literal[
+        "Fixed (Gerrit)",
+        "Rejected (Status)",
+        "Rejected (Reassigned)",
+        "Open",
+    ]
+    gerrit_link: Optional[str] = None

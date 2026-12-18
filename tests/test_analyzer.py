@@ -1,6 +1,6 @@
 from datetime import date
 
-from src.analyzer import analyze_issue, analyze_issues
+from src.analyzer import analyze_for_assignee, analyze_issue, analyze_issues
 from src.models import (
     ChangelogHistory,
     ChangelogItem,
@@ -155,3 +155,92 @@ def test_external_issue_excluded():
         changelog=[],
     )
     assert analyze_issues([external], cfg) == []
+
+
+def test_analyze_for_assignee():
+    cfg = _sample_config()
+    fixed_issue = JiraIssue(
+        issue_key="AUTO-10",
+        summary="Audio drop",
+        priority_raw="Critical",
+        status="Closed",
+        assignee="m.schmidt",
+        created=date(2026, 11, 18),
+        updated=date(2026, 11, 28),
+        labels=["domain:bt", "prio:high"],
+        gerrit_link="https://gerrit.example.com/c/+/100",
+        changelog=[
+            ChangelogHistory(
+                created=date(2026, 11, 19),
+                items=[
+                    ChangelogItem(
+                        field="assignee",
+                        from_string="triage.bot",
+                        to_string="m.schmidt",
+                    )
+                ],
+            ),
+            ChangelogHistory(
+                created=date(2026, 11, 27),
+                items=[
+                    ChangelogItem(
+                        field="gerrit_link",
+                        from_string=None,
+                        to_string="https://gerrit.example.com/c/+/100",
+                    ),
+                    ChangelogItem(
+                        field="status", from_string="In Progress", to_string="Closed"
+                    ),
+                ],
+            ),
+        ],
+    )
+    reassigned_issue = JiraIssue(
+        issue_key="AUTO-11",
+        summary="Cluster flicker",
+        priority_raw="Critical",
+        status="Open",
+        assignee="ext.vendor_z",
+        created=date(2026, 12, 7),
+        updated=date(2026, 12, 13),
+        labels=["domain:cluster"],
+        changelog=[
+            ChangelogHistory(
+                created=date(2026, 12, 8),
+                items=[
+                    ChangelogItem(
+                        field="assignee",
+                        from_string="triage.bot",
+                        to_string="m.schmidt",
+                    )
+                ],
+            ),
+            ChangelogHistory(
+                created=date(2026, 12, 13),
+                items=[
+                    ChangelogItem(
+                        field="assignee",
+                        from_string="m.schmidt",
+                        to_string="ext.vendor_z",
+                    )
+                ],
+            ),
+        ],
+    )
+
+    rows = analyze_for_assignee(
+        [fixed_issue, reassigned_issue],
+        cfg,
+        "m.schmidt",
+        start_date=date(2026, 11, 1),
+        end_date=date(2026, 12, 31),
+    )
+
+    assert len(rows) == 2
+    by_key = {r.issue_key: r for r in rows}
+    assert by_key["AUTO-10"].assigned_date == date(2026, 11, 19)
+    assert by_key["AUTO-10"].fixed_date == date(2026, 11, 27)
+    assert by_key["AUTO-10"].outcome == "Fixed (Gerrit)"
+    assert by_key["AUTO-11"].assigned_date == date(2026, 12, 8)
+    assert by_key["AUTO-11"].rejected_date == date(2026, 12, 13)
+    assert by_key["AUTO-11"].outcome == "Rejected (Reassigned)"

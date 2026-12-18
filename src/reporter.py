@@ -1,8 +1,17 @@
 from pathlib import Path
-from openpyxl import load_workbook
+from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.utils import get_column_letter
 
-from src.models import AspiceFinding, QualityGateSummary, TicketAnalysis
+from src.models import (
+    AspiceFinding,
+    AssigneeTicketRow,
+    QualityGateSummary,
+    TicketAnalysis,
+)
+
+HEADER_FILL = PatternFill("solid", fgColor="1F4E78")
+HEADER_FONT = Font(color="FFFFFF", bold=True)
 
 VERDICT_FILLS = {
     "GO": PatternFill("solid", fgColor="C6EFCE"),
@@ -92,6 +101,77 @@ def populate_excel_report(
         ws_data.cell(row=row_idx, column=11, value=a.gerrit_link or "")
 
     ws_data.auto_filter.ref = f"A1:K{max(1, len(analyses) + 1)}"
+
+    wb.save(out)
+    return out
+
+
+def generate_assignee_report(
+    output_path: str | Path,
+    assignee: str,
+    period_label: str,
+    rows: list[AssigneeTicketRow],
+) -> Path:
+    """Create a standalone Excel report for tickets handled by a specific assignee."""
+    out = Path(output_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Assignee Report"
+
+    ws["A1"] = f"Assignee Ticket Report: {assignee}"
+    ws["A1"].font = Font(size=14, bold=True)
+    ws.merge_cells("A1:H1")
+
+    ws["A2"] = f"Period: {period_label} | Total tickets: {len(rows)}"
+    ws["A2"].font = Font(italic=True)
+    ws.merge_cells("A2:H2")
+
+    headers = [
+        "Issue ID",
+        "Summary",
+        "Labels",
+        "Assigned Date",
+        "Fixed Date (Gerrit)",
+        "Rejected Date",
+        "Outcome",
+        "Gerrit Link",
+    ]
+    for col_idx, header in enumerate(headers, start=1):
+        cell = ws.cell(row=4, column=col_idx, value=header)
+        cell.fill = HEADER_FILL
+        cell.font = HEADER_FONT
+        cell.alignment = Alignment(horizontal="center")
+
+    for row_idx, r in enumerate(rows, start=5):
+        ws.cell(row=row_idx, column=1, value=r.issue_key)
+        ws.cell(row=row_idx, column=2, value=r.summary)
+        ws.cell(row=row_idx, column=3, value=", ".join(r.labels))
+        ws.cell(
+            row=row_idx,
+            column=4,
+            value=r.assigned_date.isoformat() if r.assigned_date else "",
+        )
+        ws.cell(
+            row=row_idx,
+            column=5,
+            value=r.fixed_date.isoformat() if r.fixed_date else "",
+        )
+        ws.cell(
+            row=row_idx,
+            column=6,
+            value=r.rejected_date.isoformat() if r.rejected_date else "",
+        )
+        ws.cell(row=row_idx, column=7, value=r.outcome)
+        ws.cell(row=row_idx, column=8, value=r.gerrit_link or "")
+
+    ws.freeze_panes = "A5"
+    ws.auto_filter.ref = f"A4:H{max(4, len(rows) + 4)}"
+
+    widths = [13, 44, 24, 15, 19, 15, 22, 40]
+    for col_idx, width in enumerate(widths, start=1):
+        ws.column_dimensions[get_column_letter(col_idx)].width = width
 
     wb.save(out)
     return out
