@@ -30,6 +30,8 @@ This tool automates basic compliance checks aligned with **Automotive SPICE® (V
 
 <img width="1920" height="1030" alt="image" src="https://github.com/user-attachments/assets/81a073f2-e3c2-439f-95ac-098405cc07a9" />
 
+<img width="1912" height="1082" alt="image" src="https://github.com/user-attachments/assets/b0ebd45a-5ce2-4bff-9783-89b02fcac0c0" />
+
 
 ## Quick Start
 
