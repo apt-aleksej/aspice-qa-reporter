@@ -40,3 +40,9 @@ python scripts/create_template.py
 python -m src.cli --mode total --output reports/total_summary.xlsx
 python -m src.cli --mode sprint --start 2026-12-01 --end 2026-12-14 --output reports/sprint_report.xlsx
 python -m src.cli --mode release --release R2.4 --output reports/release_R2.4.xlsx
+
+
+
+<img width="1919" height="1035" alt="image" src="https://github.com/user-attachments/assets/567355da-bf65-4626-be05-0ff2b08be523" />
+
+
