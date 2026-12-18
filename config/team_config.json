@@ -1,0 +1,29 @@
+{
+  "team_name": "Infotainment & Connectivity QA",
+  "team_members": [
+    "m.schmidt",
+    "k.mueller",
+    "a.weber",
+    "s.fischer",
+    "t.becker",
+    "l.hofmann"
+  ],
+  "jira_fields": {
+    "gerrit_link_field": "customfield_10085",
+    "root_cause_field": "customfield_10042"
+  },
+  "statuses": {
+    "open": ["Open", "In Progress", "Reopened", "In Review"],
+    "fixed": ["Resolved", "Closed", "Done"],
+    "rejected": ["Rejected"]
+  },
+  "priority_mapping": {
+    "critical_values": ["Critical", "Blocker"],
+    "default_other": "Other"
+  },
+  "domain_label_prefixes": ["domain:", "prio:"],
+  "aspice_thresholds": {
+    "stale_days_critical": 14,
+    "reject_rate_warning_pct": 25.0
+  }
+}

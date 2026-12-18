@@ -1,0 +1,259 @@
+[
+  {
+    "issue_key": "AUTO-201",
+    "summary": "Bluetooth audio drops after ignition cycle",
+    "issue_type": "Bug",
+    "priority_raw": "Critical",
+    "status": "Closed",
+    "assignee": "m.schmidt",
+    "created": "2026-11-18",
+    "updated": "2026-11-28",
+    "fix_versions": ["R2.4"],
+    "labels": ["domain:bt", "prio:high"],
+    "gerrit_link": "https://gerrit.example.com/c/infotainment/+/48210",
+    "root_cause": "Race condition in BT stack initialization",
+    "linked_test_case": "TC-BT-014",
+    "linked_requirement": "REQ-IV-102",
+    "changelog": [
+      {
+        "created": "2026-11-19",
+        "items": [{"field": "assignee", "from_string": "triage.bot", "to_string": "m.schmidt"}]
+      },
+      {
+        "created": "2026-11-27",
+        "items": [
+          {"field": "gerrit_link", "from_string": null, "to_string": "https://gerrit.example.com/c/infotainment/+/48210"},
+          {"field": "status", "from_string": "In Progress", "to_string": "Resolved"}
+        ]
+      }
+    ]
+  },
+  {
+    "issue_key": "AUTO-202",
+    "summary": "Navigation voice guidance delayed by 3 seconds",
+    "issue_type": "Bug",
+    "priority_raw": "High",
+    "status": "Resolved",
+    "assignee": "k.mueller",
+    "created": "2026-11-20",
+    "updated": "2026-12-03",
+    "fix_versions": ["R2.4"],
+    "labels": ["domain:navi", "prio:medium"],
+    "gerrit_link": null,
+    "root_cause": "Audio buffer priority misconfiguration",
+    "linked_test_case": "TC-NAV-088",
+    "linked_requirement": "REQ-NAV-210",
+    "changelog": [
+      {
+        "created": "2026-11-21",
+        "items": [{"field": "assignee", "from_string": "ext.triage", "to_string": "k.mueller"}]
+      },
+      {
+        "created": "2026-12-03",
+        "items": [{"field": "status", "from_string": "In Progress", "to_string": "Resolved"}]
+      }
+    ]
+  },
+  {
+    "issue_key": "AUTO-203",
+    "summary": "HMI dark mode contrast too low in tunnel mode",
+    "issue_type": "Bug",
+    "priority_raw": "Medium",
+    "status": "Rejected",
+    "assignee": "a.weber",
+    "created": "2026-11-24",
+    "updated": "2026-12-02",
+    "fix_versions": [],
+    "labels": ["domain:hmi", "prio:low"],
+    "gerrit_link": null,
+    "root_cause": null,
+    "linked_test_case": "TC-HMI-032",
+    "linked_requirement": "REQ-HMI-045",
+    "changelog": [
+      {
+        "created": "2026-11-25",
+        "items": [{"field": "assignee", "from_string": "triage.bot", "to_string": "a.weber"}]
+      },
+      {
+        "created": "2026-12-02",
+        "items": [{"field": "status", "from_string": "Open", "to_string": "Rejected"}]
+      }
+    ]
+  },
+  {
+    "issue_key": "AUTO-204",
+    "summary": "CAN bus timeout on cold start (-15C)",
+    "issue_type": "Bug",
+    "priority_raw": "Critical",
+    "status": "In Progress",
+    "assignee": "ext.vendor_x",
+    "created": "2026-11-26",
+    "updated": "2026-12-04",
+    "fix_versions": [],
+    "labels": ["domain:can", "prio:high"],
+    "gerrit_link": null,
+    "root_cause": null,
+    "linked_test_case": "TC-CAN-005",
+    "linked_requirement": "REQ-CAN-011",
+    "changelog": [
+      {
+        "created": "2026-11-27",
+        "items": [{"field": "assignee", "from_string": "triage.bot", "to_string": "s.fischer"}]
+      },
+      {
+        "created": "2026-12-04",
+        "items": [{"field": "assignee", "from_string": "s.fischer", "to_string": "ext.vendor_x"}]
+      }
+    ]
+  },
+  {
+    "issue_key": "AUTO-205",
+    "summary": "Emergency eCall test mode hangs on LTE fallback",
+    "issue_type": "Bug",
+    "priority_raw": "Critical",
+    "status": "Open",
+    "assignee": "t.becker",
+    "created": "2026-11-28",
+    "updated": "2026-12-10",
+    "fix_versions": [],
+    "labels": ["domain:ecall", "prio:high"],
+    "gerrit_link": null,
+    "root_cause": null,
+    "linked_test_case": "TC-ECALL-003",
+    "linked_requirement": "REQ-ECALL-001",
+    "changelog": [
+      {
+        "created": "2026-11-29",
+        "items": [{"field": "assignee", "from_string": "triage.bot", "to_string": "t.becker"}]
+      }
+    ]
+  },
+  {
+    "issue_key": "AUTO-206",
+    "summary": "Keyless entry latency spikes above 2 seconds",
+    "issue_type": "Bug",
+    "priority_raw": "Blocker",
+    "status": "In Progress",
+    "assignee": "k.mueller",
+    "created": "2026-12-05",
+    "updated": "2026-12-14",
+    "fix_versions": [],
+    "labels": ["domain:keyless", "prio:high"],
+    "gerrit_link": null,
+    "root_cause": "UWB ranging packet loss",
+    "linked_test_case": null,
+    "linked_requirement": "REQ-KEY-002",
+    "changelog": [
+      {
+        "created": "2026-12-06",
+        "items": [{"field": "assignee", "from_string": "triage.bot", "to_string": "k.mueller"}]
+      }
+    ]
+  },
+  {
+    "issue_key": "AUTO-207",
+    "summary": "OTA update fails at 80% on low battery",
+    "issue_type": "Bug",
+    "priority_raw": "Critical",
+    "status": "Closed",
+    "assignee": "s.fischer",
+    "created": "2026-12-01",
+    "updated": "2026-12-11",
+    "fix_versions": ["R2.4"],
+    "labels": ["domain:ota", "prio:high"],
+    "gerrit_link": "https://gerrit.example.com/c/infotainment/+/48599",
+    "root_cause": "Missing SoC threshold pre-check",
+    "linked_test_case": "TC-OTA-019",
+    "linked_requirement": "REQ-OTA-007",
+    "changelog": [
+      {
+        "created": "2026-12-02",
+        "items": [{"field": "assignee", "from_string": "triage.bot", "to_string": "s.fischer"}]
+      },
+      {
+        "created": "2026-12-10",
+        "items": [
+          {"field": "gerrit_link", "from_string": null, "to_string": "https://gerrit.example.com/c/infotainment/+/48599"},
+          {"field": "status", "from_string": "In Progress", "to_string": "Closed"}
+        ]
+      }
+    ]
+  },
+  {
+    "issue_key": "AUTO-208",
+    "summary": "Radar sensor calibration drift on highway",
+    "issue_type": "Bug",
+    "priority_raw": "High",
+    "status": "Open",
+    "assignee": "ext.vendor_y",
+    "created": "2026-12-02",
+    "updated": "2026-12-09",
+    "fix_versions": [],
+    "labels": ["domain:adas", "prio:medium"],
+    "gerrit_link": null,
+    "root_cause": null,
+    "linked_test_case": null,
+    "linked_requirement": null,
+    "changelog": [
+      {
+        "created": "2026-12-02",
+        "items": [{"field": "assignee", "from_string": "triage.bot", "to_string": "ext.vendor_y"}]
+      }
+    ]
+  },
+  {
+    "issue_key": "AUTO-209",
+    "summary": "Driver profile sync overwrites mirror presets",
+    "issue_type": "Bug",
+    "priority_raw": "Medium",
+    "status": "Resolved",
+    "assignee": "l.hofmann",
+    "created": "2026-12-03",
+    "updated": "2026-12-12",
+    "fix_versions": ["R2.4"],
+    "labels": ["domain:navi", "prio:medium"],
+    "gerrit_link": "https://gerrit.example.com/c/infotainment/+/48640",
+    "root_cause": "Cloud merge conflict resolution",
+    "linked_test_case": "TC-PROF-011",
+    "linked_requirement": "REQ-PROF-005",
+    "changelog": [
+      {
+        "created": "2026-12-04",
+        "items": [{"field": "assignee", "from_string": "triage.bot", "to_string": "l.hofmann"}]
+      },
+      {
+        "created": "2026-12-12",
+        "items": [
+          {"field": "gerrit_link", "from_string": null, "to_string": "https://gerrit.example.com/c/infotainment/+/48640"},
+          {"field": "status", "from_string": "In Progress", "to_string": "Resolved"}
+        ]
+      }
+    ]
+  },
+  {
+    "issue_key": "AUTO-210",
+    "summary": "Instrument cluster backlight flickers at night",
+    "issue_type": "Bug",
+    "priority_raw": "Critical",
+    "status": "Open",
+    "assignee": "ext.vendor_z",
+    "created": "2026-12-07",
+    "updated": "2026-12-13",
+    "fix_versions": [],
+    "labels": ["domain:cluster", "prio:high"],
+    "gerrit_link": null,
+    "root_cause": null,
+    "linked_test_case": "TC-CL-009",
+    "linked_requirement": "REQ-CL-014",
+    "changelog": [
+      {
+        "created": "2026-12-08",
+        "items": [{"field": "assignee", "from_string": "triage.bot", "to_string": "m.schmidt"}]
+      },
+      {
+        "created": "2026-12-13",
+        "items": [{"field": "assignee", "from_string": "m.schmidt", "to_string": "ext.vendor_z"}]
+      }
+    ]
+  }
+]
